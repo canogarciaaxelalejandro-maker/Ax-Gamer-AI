@@ -17,7 +17,6 @@ jobs:
           node-version: '22'
       - name: Check server syntax
         run: |
-          node --check backend/ai.mjs
-          node --check backend/handler.mjs
+          for file in backend/*.mjs; do node --check "$file" || exit 1; done
       - name: Run offline tests
-        run: node --test backend/handler.test.mjs
+        run: node --test backend/*.test.mjs
