@@ -1,0 +1,321 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AX GAMER IA</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;
+ background:#090910;
+ color:white;
+ font-family:Arial,sans-serif;
+}
+header{
+ padding:25px;
+ text-align:center;
+ border-bottom:1px solid #382052;
+}
+h1{color:#b56aff;margin:0}
+h2{color:#b56aff}
+p{color:#b5b5c5;line-height:1.5}
+main{max-width:700px;margin:auto;padding:20px}
+.hero{
+ padding:25px;
+ background:linear-gradient(135deg,#32145c,#11111d);
+ border-radius:20px;
+ margin-bottom:20px;
+}
+.grid{
+ display:grid;
+ grid-template-columns:1fr 1fr;
+ gap:12px;
+}
+button{
+ background:#211831;
+ color:white;
+ border:1px solid #7942b9;
+ padding:18px 10px;
+ border-radius:14px;
+ font-size:15px;
+ cursor:pointer;
+}
+button:active{background:#7136b8}
+.action{
+ background:#843bea;
+ width:100%;
+ margin-top:12px;
+ font-weight:bold;
+}
+.panel{
+ background:#141420;
+ padding:18px;
+ border-radius:16px;
+ margin-top:20px;
+}
+textarea,input,select{
+ width:100%;
+ background:#090910;
+ color:white;
+ border:1px solid #7542ad;
+ border-radius:10px;
+ padding:12px;
+ font-size:16px;
+ margin:8px 0;
+}
+textarea{min-height:120px}
+pre{
+ white-space:pre-wrap;
+ overflow-wrap:anywhere;
+ background:#090910;
+ padding:15px;
+ border-radius:10px;
+ color:#d9b6ff;
+}
+footer{
+ text-align:center;
+ padding:25px;
+ color:#9292a5;
+ font-size:12px;
+}
+canvas{
+ width:100%;
+ background:#090910;
+ border:1px solid #7942b9;
+ border-radius:10px;
+ touch-action:none;
+}
+</style>
+</head>
+<body>
+
+<header>
+<h1>🎮 AX GAMER IA</h1>
+<p>IMAGINA · PROGRAMA · CREA</p>
+</header>
+
+<main>
+<div class="hero">
+<h2>Bienvenido, creador</h2>
+<p>Comienza a desarrollar tus propios videojuegos.</p>
+<small>VERSIÓN 1.0 · MODO BÁSICO</small>
+</div>
+
+<div class="grid">
+<button onclick="openPanel('ideas')">🎮<br>Crear ideas</button>
+<button onclick="openPanel('code')">💻<br>Generar código</button>
+<button onclick="openPanel('errors')">🐞<br>Corregir errores</button>
+<button onclick="openPanel('learn')">📚<br>Aprender código</button>
+<button onclick="openPanel('game')">🕹️<br>Game Builder</button>
+<button onclick="openPanel('projects')">📁<br>Mis proyectos</button>
+</div>
+
+<section id="panel" class="panel">
+<h2>Tu estudio de videojuegos</h2>
+<p>Selecciona una herramienta para comenzar.</p>
+</section>
+
+</main>
+
+<footer>
+AX DIGITAL © 2026<br>
+Modo básico sin IA externa
+</footer>
+
+<script>
+const panel=document.getElementById('panel');
+let timer=null;
+let output='';
+
+function show(text){
+ output=text;
+ document.getElementById('result').textContent=text;
+}
+
+function openPanel(type){
+ clearInterval(timer);
+ output='';
+
+ if(type==='ideas'){
+ panel.innerHTML=`
+ <h2>🎮 Generador de ideas</h2>
+ <select id="genre">
+ <option>Supervivencia</option>
+ <option>Aventura</option>
+ <option>Terror</option>
+ <option>Carreras</option>
+ <option>Simulador</option>
+ </select>
+ <button class="action" onclick="generateIdea()">Generar idea</button>
+ <pre id="result"></pre>
+ <button onclick="saveProject()">Guardar proyecto</button>`;
+ }
+
+ if(type==='code'){
+ panel.innerHTML=`
+ <h2>💻 Biblioteca de código</h2>
+ <select id="language">
+ <option>Roblox Lua</option>
+ <option>JavaScript</option>
+ <option>Python</option>
+ </select>
+ <button class="action" onclick="generateCode()">Ver código</button>
+ <pre id="result"></pre>
+ <button onclick="copyCode()">Copiar código</button>`;
+ }
+
+ if(type==='errors'){
+ panel.innerHTML=`
+ <h2>🐞 Guía de errores</h2>
+ <textarea id="error" placeholder="Pega tu mensaje de error"></textarea>
+ <button class="action" onclick="checkError()">Buscar solución</button>
+ <pre id="result"></pre>`;
+ }
+
+ if(type==='learn'){
+ panel.innerHTML=`
+ <h2>📚 Aprende programación</h2>
+ <p>Variable: almacena información.</p>
+ <pre>local monedas = 50</pre>
+ <p>Condición: comprueba si algo es verdadero.</p>
+ <pre>if monedas >= 50 then
+ print("Puedes comprar")
+end</pre>
+ <p>Función: ejecuta instrucciones reutilizables.</p>
+ <pre>function saludar()
+ print("Hola jugador")
+end
+
+saludar()</pre>`;
+ }
+
+ if(type==='game'){
+ panel.innerHTML=`
+ <h2>🕹️ Game Builder</h2>
+ <p>Mini juego: recoge las monedas moradas.</p>
+ <canvas id="gameCanvas" width="320" height="320"></canvas>
+ <p id="score">Puntos: 0</p>
+ <button class="action" onclick="startGame()">Iniciar juego</button>`;
+ }
+
+ if(type==='projects'){
+ panel.innerHTML=`
+ <h2>📁 Mis proyectos</h2>
+ <pre id="result"></pre>`;
+ try{
+ const data=JSON.parse(localStorage.getItem('axProjects')||'[]');
+ show(data.join('\\n\\n')||'No tienes proyectos guardados.');
+ }catch(e){
+ show('No se pudo acceder al almacenamiento.');
+ }
+ }
+}
+
+function generateIdea(){
+ const genre=document.getElementById('genre').value;
+ const worlds=['Ciudad abandonada','Isla misteriosa','Estación espacial','Bosque encantado'];
+ const goals={
+ Supervivencia:'Sobrevive, recoge recursos y construye refugios.',
+ Aventura:'Explora territorios y descubre tesoros.',
+ Terror:'Resuelve misterios y escapa de criaturas.',
+ Carreras:'Completa circuitos y mejora tus vehículos.',
+ Simulador:'Construye y administra tu propio negocio.'
+ };
+ const world=worlds[Math.floor(Math.random()*worlds.length)];
+ show('AX GAME CONCEPT\\n\\nGénero: '+genre+
+ '\\nMapa: '+world+
+ '\\nObjetivo: '+goals[genre]+
+ '\\nProgreso: niveles, monedas y mejoras.');
+}
+
+function generateCode(){
+ const lang=document.getElementById('language').value;
+ const codes={
+ 'Roblox Lua':'local monedas = 0\\n\\nfunction ganarMonedas()\\n monedas = monedas + 50\\n print(monedas)\\nend\\n\\nganarMonedas()',
+ 'JavaScript':'let monedas = 0;\\n\\nfunction ganarMonedas(){\\n monedas += 50;\\n console.log(monedas);\\n}\\n\\nganarMonedas();',
+ 'Python':'monedas = 0\\n\\ndef ganar_monedas():\\n global monedas\\n monedas += 50\\n print(monedas)\\n\\nganar_monedas()'
+ };
+ show(codes[lang]);
+}
+
+function checkError(){
+ const error=document.getElementById('error').value.toLowerCase();
+ if(!error.trim()){
+ show('Introduce primero un mensaje de error.');
+ }else if(error.includes('nil')||error.includes('undefined')){
+ show('Comprueba si la variable u objeto existe antes de utilizarlo.');
+ }else if(error.includes('syntax')||error.includes('unexpected')){
+ show('Revisa paréntesis, comillas y cierres de instrucciones.');
+ }else if(error.includes('permission')){
+ show('Comprueba los permisos necesarios para ejecutar la operación.');
+ }else{
+ show('Revisa el número de línea, los nombres de variables y los mensajes de la consola. Este modo básico no puede diagnosticar todos los errores.');
+ }
+}
+
+async function copyCode(){
+ if(!output)return;
+ try{
+ await navigator.clipboard.writeText(output);
+ alert('Código copiado');
+ }catch(e){
+ alert('Selecciona el código y cópialo manualmente.');
+ }
+}
+
+function saveProject(){
+ if(!output)return alert('Genera una idea primero.');
+ try{
+ const data=JSON.parse(localStorage.getItem('axProjects')||'[]');
+ data.push(output);
+ localStorage.setItem('axProjects',JSON.stringify(data));
+ alert('Proyecto guardado en este dispositivo');
+ }catch(e){
+ alert('No se pudo guardar el proyecto.');
+ }
+}
+
+function startGame(){
+ clearInterval(timer);
+ const canvas=document.getElementById('gameCanvas');
+ const ctx=canvas.getContext('2d');
+ let x=160,y=160,score=0;
+ let coinX=60,coinY=60;
+
+ function move(e){
+ const rect=canvas.getBoundingClientRect();
+ x=(e.clientX-rect.left)*320/rect.width;
+ y=(e.clientY-rect.top)*320/rect.height;
+ x=Math.max(10,Math.min(310,x));
+ y=Math.max(10,Math.min(310,y));
+ }
+
+ canvas.onpointerdown=move;
+ canvas.onpointermove=e=>{
+ if(e.buttons||e.pointerType==='touch')move(e);
+ };
+
+ timer=setInterval(()=>{
+ ctx.fillStyle='#090910';
+ ctx.fillRect(0,0,320,320);
+ ctx.fillStyle='#ffffff';
+ ctx.fillRect(x-10,y-10,20,20);
+ ctx.fillStyle='#b56aff';
+ ctx.beginPath();
+ ctx.arc(coinX,coinY,10,0,Math.PI*2);
+ ctx.fill();
+
+ if(Math.hypot(x-coinX,y-coinY)<22){
+ score++;
+ coinX=20+Math.random()*280;
+ coinY=20+Math.random()*280;
+ document.getElementById('score').textContent='Puntos: '+score;
+ }
+ },30);
+}
+</script>
+
+</body>
+</html>
