@@ -1,7 +1,7 @@
 name: AX offline tests
 on:
   push:
-    branches: [ax-v3-foundation, main]
+    branches: [ax-v3-foundation, ax-intelligence, main]
   pull_request:
     branches: [main]
 permissions:
