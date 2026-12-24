@@ -1,0 +1,22 @@
+name: AX offline tests
+on:
+  push:
+    branches: [ax-v3-foundation, main]
+  pull_request:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Check server syntax
+        run: |
+          for file in backend/*.mjs; do node --check "$file" || exit 1; done
+      - name: Run offline tests
+        run: node --test backend/*.test.mjs
